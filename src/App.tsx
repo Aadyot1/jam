@@ -43,7 +43,7 @@ import { useApiClient } from '@/hooks/useApiClient'
 import { useLockWallet } from '@/hooks/useLockWallet'
 import { queryClient } from '@/lib/queryClient'
 import { setIntervalDebounced, walletDisplayName, type WalletFileName } from '@/lib/utils'
-import { authStore, computeAuthExpiresAt } from '@/store/authStore'
+import { authStore, computeAuthExpiresAt, useAuthStore } from '@/store/authStore'
 import { jamSettingsStore, useDeveloperMode } from '@/store/jamSettingsStore'
 import { EarnReportPage } from './components/earn/report/EarnReportPage'
 import { RootLayout } from './components/layout/RootLayout'
@@ -89,9 +89,7 @@ type ProtectedNavbarRouteContext = {
 }
 
 const useAuthenticatedWalletFileName = () =>
-  useStore(authStore, (state) =>
-    state.state?.walletFileName && state.state.auth?.token ? state.state.walletFileName : undefined,
-  )
+  useAuthStore(({ state }) => (state?.walletFileName && state.auth?.token ? state.walletFileName : undefined))
 
 const AnonymousRoute = () => {
   return useAuthenticatedWalletFileName() ? <Navigate to={routes.home} replace /> : <Outlet />
@@ -307,7 +305,7 @@ const nextTokenRenewDelay = (): Milliseconds => {
 
 function RefreshApiToken() {
   const client = useApiClient()
-  const hasRefreshToken = useStore(authStore, (state) => state.state?.auth?.refresh_token !== undefined)
+  const hasRefreshToken = useAuthStore((store) => store.state?.auth?.refresh_token !== undefined)
 
   useEffect(() => {
     if (!hasRefreshToken) return
