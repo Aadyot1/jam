@@ -20,6 +20,7 @@ type Holders = {
   rescanning: boolean
   blockHeight?: number
   takerRunning: boolean
+  schedulerRunning: boolean
   utxosHashHex: string
 }
 
@@ -44,6 +45,7 @@ const {
     rescanning: false,
     blockHeight: 100,
     takerRunning: false,
+    schedulerRunning: false,
     utxosHashHex: 'initial-hash',
   }
   return {
@@ -170,6 +172,7 @@ vi.mock('./context/JamSessionInfoContext', () => ({
   useJamSessionInfoContext: () => ({
     blockHeight: holders.blockHeight,
     takerInfo: { running: holders.takerRunning },
+    schedulerInfo: { running: holders.schedulerRunning },
     rescanInfo: { rescanning: holders.rescanning },
   }),
 }))
@@ -270,6 +273,7 @@ describe('App', () => {
     holders.rescanning = false
     holders.blockHeight = 100
     holders.takerRunning = false
+    holders.schedulerRunning = false
     holders.utxosHashHex = 'initial-hash'
   })
 
@@ -322,11 +326,8 @@ describe('App', () => {
   })
 
   it('opens the lock wallet dialog when schedule is running and confirms locking', async () => {
-    holders.jmSession = {
-      maker_running: false,
-      coinjoin_in_process: false,
-      schedule: [{ id: '1' }],
-    }
+    holders.jmSession = { maker_running: false, coinjoin_in_process: true, schedule: null }
+    holders.schedulerRunning = true
     render(<App />)
     await waitFor(() => expect(screen.getByText('lock')).toBeInTheDocument())
 
